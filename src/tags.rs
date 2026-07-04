@@ -1,19 +1,20 @@
 use hayashi_plugin_sdk::arrow::array::ArrayRef;
+use hayashi_plugin_sdk::value::HayashiValue;
 use hayashi_plugin_sdk::hayashi_fn;
 use serde_json::Value;
+use std::collections::HashMap;
 
 use crate::utils::*;
-
 
 /// Fetch all FRED tags.
 #[hayashi_fn]
 pub fn fred_tags_list(
     api_key: String,
-    tag_names: Option<String>,
-    search_text: Option<String>,
-    limit: Option<i64>,
+    options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let tag_names = opt_str(&options, "tag_names");
+    let search_text = opt_str(&options, "search_text");
     let mut params = vec![("limit", limit.as_str())];
     if let Some(ref t) = tag_names {
         params.push(("tag_names", t.as_str()));
@@ -32,10 +33,10 @@ pub fn fred_tags_list(
 pub fn fred_related_tags(
     tag_names: String,
     api_key: String,
-    search_text: Option<String>,
-    limit: Option<i64>,
+    options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let search_text = opt_str(&options, "search_text");
     let mut params = vec![
         ("tag_names", tag_names.as_str()),
         ("limit", limit.as_str()),
@@ -54,11 +55,11 @@ pub fn fred_related_tags(
 pub fn fred_tags_series(
     tag_names: String,
     api_key: String,
-    start: Option<String>,
-    end: Option<String>,
-    limit: Option<i64>,
+    options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let start = opt_str(&options, "start");
+    let end = opt_str(&options, "end");
     let mut params = vec![
         ("tag_names", tag_names.as_str()),
         ("limit", limit.as_str()),

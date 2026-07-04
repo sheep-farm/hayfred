@@ -6,16 +6,16 @@ use std::collections::HashMap;
 
 use crate::utils::*;
 
-
 /// Fetch all releases.
+/// Options: start, end, limit.
 #[hayashi_fn]
 pub fn fred_releases(
     api_key: String,
-    start: Option<String>,
-    end: Option<String>,
-    limit: Option<i64>,
+    options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let start = opt_str(&options, "start");
+    let end = opt_str(&options, "end");
     let mut params = vec![("limit", limit.as_str())];
     if let Some(ref s) = start {
         params.push(("observation_start", s.as_str()));
@@ -33,11 +33,11 @@ pub fn fred_releases(
 #[hayashi_fn]
 pub fn fred_releases_dates(
     api_key: String,
-    start: Option<String>,
-    end: Option<String>,
-    limit: Option<i64>,
+    options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let start = opt_str(&options, "start");
+    let end = opt_str(&options, "end");
     let mut params = vec![("limit", limit.as_str())];
     if let Some(ref s) = start {
         params.push(("observation_start", s.as_str()));
@@ -75,11 +75,11 @@ pub fn fred_release_by_id(release_id: String, api_key: String) -> Result<HashMap
 pub fn fred_release_dates(
     release_id: String,
     api_key: String,
-    start: Option<String>,
-    end: Option<String>,
-    limit: Option<i64>,
+    options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let start = opt_str(&options, "start");
+    let end = opt_str(&options, "end");
     let mut params = vec![
         ("release_id", release_id.as_str()),
         ("limit", limit.as_str()),
@@ -106,11 +106,11 @@ pub fn fred_release_dates(
 pub fn fred_release_series(
     release_id: String,
     api_key: String,
-    start: Option<String>,
-    end: Option<String>,
-    limit: Option<i64>,
+    options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let start = opt_str(&options, "start");
+    let end = opt_str(&options, "end");
     let mut params = vec![
         ("release_id", release_id.as_str()),
         ("limit", limit.as_str()),
@@ -153,9 +153,9 @@ pub fn fred_release_related_tags(
     release_id: String,
     tag_names: String,
     api_key: String,
-    limit: Option<i64>,
+    options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let params = vec![
         ("release_id", release_id.as_str()),
         ("tag_names", tag_names.as_str()),

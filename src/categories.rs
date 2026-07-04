@@ -6,7 +6,6 @@ use std::collections::HashMap;
 
 use crate::utils::*;
 
-
 /// Fetch a category by ID.
 #[hayashi_fn]
 pub fn fred_category(category_id: String, api_key: String) -> Result<HashMap<String, HayashiValue>, String> {
@@ -42,15 +41,16 @@ pub fn fred_category_related(category_id: String, api_key: String) -> Result<Arr
 }
 
 /// Fetch series within a category.
+/// Options: start, end, limit.
 #[hayashi_fn]
 pub fn fred_category_series(
     category_id: String,
     api_key: String,
-    start: Option<String>,
-    end: Option<String>,
-    limit: Option<i64>,
+    options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let start = opt_str(&options, "start");
+    let end = opt_str(&options, "end");
     let mut params = vec![
         ("category_id", category_id.as_str()),
         ("limit", limit.as_str()),
@@ -83,9 +83,9 @@ pub fn fred_category_related_tags(
     category_id: String,
     tag_names: String,
     api_key: String,
-    limit: Option<i64>,
+    options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let params = vec![
         ("category_id", category_id.as_str()),
         ("tag_names", tag_names.as_str()),

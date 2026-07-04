@@ -1,16 +1,18 @@
 import("sheep-farm/hayfred", as=fred)
 
+const FRED_API_KEY = "YOUR_API_KEY"
+
 // Fetch quarterly US GDP from 2000 onward
-let gdp = fred::fred("GDP", api_key="YOUR_API_KEY", start="2000-01-01", frequency="q")
+let gdp = fred::fred("GDP", FRED_API_KEY, {"start": "2000-01-01", "frequency": "q"})
 
 // Search for unemployment-related series
-let search = fred::fred_search("unemployment rate", api_key="YOUR_API_KEY", limit=5)
+let search = fred::fred_search("unemployment rate", FRED_API_KEY, {"limit": 5})
 
 // Get metadata for a series
-let info = fred::fred_info("UNRATE", api_key="YOUR_API_KEY")
+let info = fred::fred_info("UNRATE", FRED_API_KEY)
 
 // Explore FRED categories, releases, sources, and tags
-let category = fred::fred_category("125", api_key="YOUR_API_KEY")
-let releases = fred::fred_releases(api_key="YOUR_API_KEY", limit=5)
-let sources = fred::fred_sources(api_key="YOUR_API_KEY", limit=5)
-let tags = fred::fred_tags_list(api_key="YOUR_API_KEY", search_text="monetary", limit=5)
+let category = fred::fred_category("125", FRED_API_KEY)
+let releases = fred::fred_releases(FRED_API_KEY, {"limit": 5})
+let sources = fred::fred_sources(FRED_API_KEY, {"limit": 5})
+let tags = fred::fred_tags_list(FRED_API_KEY, {"search_text": "monetary", "limit": 5})

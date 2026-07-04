@@ -6,6 +6,72 @@ use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+pub fn frequency_days(freq: &str) -> Option<i64> {
+    match freq.to_lowercase().as_str() {
+        "d" => Some(1),
+        "w" | "wem" | "wemom" | "wesu" | "weth" | "wefr" => Some(7),
+        "bw" => Some(14),
+        "m" => Some(30),
+        "q" | "sa" => Some(90),
+        "a" => Some(365),
+        _ => None,
+    }
+}
+
+pub fn filter_observations(
+    mut observations: Vec<(String, Option<f64>)>,
+    start: Option<&str>,
+    end: Option<&str>,
+    frequency: Option<&str>,
+) -> Vec<(String, Option<f64>)> {
+    if let Some(s) = start {
+        if let Some(start_date) = parse_fred_date(s) {
+            observations.retain(|(d, _)| {
+                parse_fred_date(d)
+                    .map(|date| date >= start_date)
+                    .unwrap_or(false)
+            });
+        }
+    }
+
+    if let Some(e) = end {
+        if let Some(end_date) = parse_fred_date(e) {
+            observations.retain(|(d, _)| {
+                parse_fred_date(d)
+                    .map(|date| date <= end_date)
+                    .unwrap_or(false)
+            });
+        }
+    }
+
+    if let Some(freq) = frequency {
+        if let Some(step_days) = frequency_days(freq) {
+            let mut last_date: Option<NaiveDate> = None;
+            observations.retain(|(d, _)| {
+                let Some(date) = parse_fred_date(d) else {
+                    return false;
+                };
+                match last_date {
+                    Some(last) => {
+                        if (date - last).num_days() >= step_days {
+                            last_date = Some(date);
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    None => {
+                        last_date = Some(date);
+                        true
+                    }
+                }
+            });
+        }
+    }
+
+    observations
+}
+
 pub const FRED_BASE: &str = "https://api.stlouisfed.org/fred";
 
 /// Generic FRED JSON request.
@@ -120,6 +186,26 @@ pub fn json_object_to_dict(value: &Value) -> HashMap<String, HayashiValue> {
         }
     }
     dict
+}
+
+/// Extract string option from a Hayashi options dict.
+pub fn opt_str(opts: &HashMap<String, HayashiValue>, key: &str) -> Option<String> {
+    match opts.get(key) {
+        Some(HayashiValue::Str(s)) => Some(s.clone()),
+        Some(HayashiValue::Int(i)) => Some(i.to_string()),
+        Some(HayashiValue::Float(f)) => Some(f.to_string()),
+        _ => None,
+    }
+}
+
+/// Extract i64 option from a Hayashi options dict.
+pub fn opt_i64(opts: &HashMap<String, HayashiValue>, key: &str) -> Option<i64> {
+    match opts.get(key) {
+        Some(HayashiValue::Int(i)) => Some(*i),
+        Some(HayashiValue::Float(f)) => Some(*f as i64),
+        Some(HayashiValue::Str(s)) => s.parse::<i64>().ok(),
+        _ => None,
+    }
 }
 
 /// Convert a JSON value into a HayashiValue.

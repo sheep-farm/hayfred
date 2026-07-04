@@ -6,11 +6,10 @@ use std::collections::HashMap;
 
 use crate::utils::*;
 
-
 /// Fetch all sources.
 #[hayashi_fn]
-pub fn fred_sources(api_key: String, limit: Option<i64>) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+pub fn fred_sources(api_key: String, options: HashMap<String, HayashiValue>) -> Result<ArrayRef, String> {
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let params = vec![("limit", limit.as_str())];
     let json = fred_request("/sources", &api_key, &params)?;
     let sources = json["sources"].as_array().ok_or("missing sources")?;
@@ -37,11 +36,11 @@ pub fn fred_source(source_id: String, api_key: String) -> Result<HashMap<String,
 pub fn fred_source_releases(
     source_id: String,
     api_key: String,
-    start: Option<String>,
-    end: Option<String>,
-    limit: Option<i64>,
+    options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let limit = limit.unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let start = opt_str(&options, "start");
+    let end = opt_str(&options, "end");
     let mut params = vec![
         ("source_id", source_id.as_str()),
         ("limit", limit.as_str()),

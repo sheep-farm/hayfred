@@ -14,32 +14,36 @@ A free FRED API key is required. Get one at [https://fred.stlouisfed.org/docs/ap
 
 ## Usage
 
+Native plugins receive positional arguments. Optional parameters are passed as a dictionary in the last argument.
+
 ```hay
 import("sheep-farm/hayfred", as=fred)
 
-let gdp = fred::fred("GDP", api_key="YOUR_API_KEY", start="2000-01-01", frequency="q")
-let cpi = fred::fred("CPIAUCSL", api_key="YOUR_API_KEY", start="2010-01-01")
+const FRED_API_KEY = "YOUR_API_KEY"
 
-let search = fred::fred_search("unemployment rate", api_key="YOUR_API_KEY", limit=10)
-let info = fred::fred_info("UNRATE", api_key="YOUR_API_KEY")
+let gdp = fred::fred("GDP", FRED_API_KEY, {"start": "2000-01-01", "frequency": "q"})
+let cpi = fred::fred("CPIAUCSL", FRED_API_KEY, {"start": "2010-01-01"})
+
+let search = fred::fred_search("unemployment rate", FRED_API_KEY, {"limit": 10})
+let info = fred::fred_info("UNRATE", FRED_API_KEY)
 ```
 
 ## Series
 
 | Function | Description |
 |----------|-------------|
-| `fred(series_id, api_key, start?, end?, frequency?, aggregation_method?, units?)` | Observations as DataFrame (`date`, `value`) |
-| `fred_observations(...)` | Alias for `fred` |
+| `fred(series_id, api_key, options?)` | Observations as DataFrame (`date`, `value`) |
+| `fred_observations(series_id, api_key, options?)` | Alias for `fred` |
 | `fred_info(series_id, api_key)` | Series metadata as dict |
 | `fred_categories(series_id, api_key)` | Categories for the series |
 | `fred_release(series_id, api_key)` | Release for the series |
 | `fred_tags(series_id, api_key)` | Tags for the series |
-| `fred_related(series_id, api_key, limit?)` | Related series |
-| `fred_search(text, api_key, limit?, start?, end?, order_by?, sort_order?)` | Search series by text |
-| `fred_search_related_tags(text, tag_names, api_key, limit?)` | Related tags for a search |
-| `fred_search_tags(text, api_key, limit?)` | Tags for a search |
-| `fred_vintage_dates(series_id, api_key, start?, end?)` | Vintage dates |
-| `fred_updates(api_key, start?, end?, limit?)` | Recently updated series |
+| `fred_related(series_id, api_key, options?)` | Related series |
+| `fred_search(text, api_key, options?)` | Search series by text |
+| `fred_search_related_tags(text, tag_names, api_key, options?)` | Related tags for a search |
+| `fred_search_tags(text, api_key, options?)` | Tags for a search |
+| `fred_vintage_dates(series_id, api_key, options?)` | Vintage dates |
+| `fred_updates(api_key, options?)` | Recently updated series |
 
 ## Categories
 
@@ -48,46 +52,50 @@ let info = fred::fred_info("UNRATE", api_key="YOUR_API_KEY")
 | `fred_category(category_id, api_key)` | Category metadata |
 | `fred_category_children(category_id, api_key)` | Child categories |
 | `fred_category_related(category_id, api_key)` | Related categories |
-| `fred_category_series(category_id, api_key, start?, end?, limit?)` | Series in category |
+| `fred_category_series(category_id, api_key, options?)` | Series in category |
 | `fred_category_tags(category_id, api_key)` | Tags in category |
-| `fred_category_related_tags(category_id, tag_names, api_key, limit?)` | Related tags in category |
+| `fred_category_related_tags(category_id, tag_names, api_key, options?)` | Related tags in category |
 
 ## Releases
 
 | Function | Description |
 |----------|-------------|
-| `fred_releases(api_key, start?, end?, limit?)` | All releases |
-| `fred_releases_dates(api_key, start?, end?, limit?)` | Dates for all releases |
+| `fred_releases(api_key, options?)` | All releases |
+| `fred_releases_dates(api_key, options?)` | Dates for all releases |
 | `fred_release_by_id(release_id, api_key)` | Release metadata |
-| `fred_release_dates(release_id, api_key, start?, end?, limit?)` | Dates for a release |
-| `fred_release_series(release_id, api_key, start?, end?, limit?)` | Series in a release |
+| `fred_release_dates(release_id, api_key, options?)` | Dates for a release |
+| `fred_release_series(release_id, api_key, options?)` | Series in a release |
 | `fred_release_sources(release_id, api_key)` | Sources for a release |
 | `fred_release_tags(release_id, api_key)` | Tags for a release |
-| `fred_release_related_tags(release_id, tag_names, api_key, limit?)` | Related tags for a release |
+| `fred_release_related_tags(release_id, tag_names, api_key, options?)` | Related tags for a release |
 
 ## Sources
 
 | Function | Description |
 |----------|-------------|
-| `fred_sources(api_key, limit?)` | All sources |
+| `fred_sources(api_key, options?)` | All sources |
 | `fred_source(source_id, api_key)` | Source metadata |
-| `fred_source_releases(source_id, api_key, start?, end?, limit?)` | Releases for a source |
+| `fred_source_releases(source_id, api_key, options?)` | Releases for a source |
 
 ## Tags
 
 | Function | Description |
 |----------|-------------|
-| `fred_tags_list(api_key, tag_names?, search_text?, limit?)` | All tags |
-| `fred_related_tags(tag_names, api_key, search_text?, limit?)` | Related tags |
-| `fred_tags_series(tag_names, api_key, start?, end?, limit?)` | Series matching tags |
+| `fred_tags_list(api_key, options?)` | All tags |
+| `fred_related_tags(tag_names, api_key, options?)` | Related tags |
+| `fred_tags_series(tag_names, api_key, options?)` | Series matching tags |
 
-## Parameters
+## Options
+
+Options are passed as a dictionary. Common keys:
 
 - `start`, `end`: dates in `YYYY-MM-DD` format.
 - `frequency`: FRED frequency code (`d`, `w`, `bw`, `m`, `q`, `sa`, `a`).
 - `aggregation_method`: `avg`, `sum`, `eop`.
 - `units`: `lin`, `chg`, `ch1`, `pch`, `pc1`, `pca`, `log`, `cch`, `cca`.
 - `limit`: maximum number of results (default 10, max 1000).
+- `order_by`, `sort_order`: search ordering.
+- `tag_names`, `search_text`: tag filtering.
 
 ## License
 
