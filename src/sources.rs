@@ -8,8 +8,8 @@ use crate::utils::*;
 
 /// Fetch all sources.
 #[hayashi_fn]
-pub fn fred_sources(api_key: String, options: HashMap<String, HayashiValue>) -> Result<ArrayRef, String> {
-    let api_key = resolve_api_key(&api_key)?;
+pub fn fred_sources(options: HashMap<String, HayashiValue>) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key("")?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let params = vec![("limit", limit.as_str())];
     let json = fred_request("/sources", &api_key, &params)?;
@@ -20,8 +20,8 @@ pub fn fred_sources(api_key: String, options: HashMap<String, HayashiValue>) -> 
 
 /// Fetch a source by ID.
 #[hayashi_fn]
-pub fn fred_source(source_id: String, api_key: String) -> Result<HashMap<String, HayashiValue>, String> {
-    let api_key = resolve_api_key(&api_key)?;
+pub fn fred_source(source_id: String) -> Result<HashMap<String, HayashiValue>, String> {
+    let api_key = resolve_api_key("")?;
     let params = vec![("source_id", source_id.as_str())];
     let json = fred_request("/source", &api_key, &params)?;
 
@@ -37,10 +37,9 @@ pub fn fred_source(source_id: String, api_key: String) -> Result<HashMap<String,
 #[hayashi_fn]
 pub fn fred_source_releases(
     source_id: String,
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let api_key = resolve_api_key(&api_key)?;
+    let api_key = resolve_api_key("")?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");

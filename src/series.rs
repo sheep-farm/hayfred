@@ -8,10 +8,9 @@ use crate::utils::*;
 
 fn fred_observations_impl(
     series_id: String,
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let api_key = resolve_api_key(&api_key)?;
+    let api_key = resolve_api_key("")?;
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
     let frequency = opt_str(&options, "frequency");
@@ -59,26 +58,24 @@ fn fred_observations_impl(
 #[hayashi_fn]
 pub fn fred(
     series_id: String,
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    fred_observations_impl(series_id, api_key, options)
+    fred_observations_impl(series_id, options)
 }
 
 /// Alias for `fred()`.
 #[hayashi_fn]
 pub fn fred_observations(
     series_id: String,
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    fred_observations_impl(series_id, api_key, options)
+    fred_observations_impl(series_id, options)
 }
 
 /// Fetch metadata for a FRED series.
 #[hayashi_fn]
-pub fn fred_info(series_id: String, api_key: String) -> Result<HashMap<String, HayashiValue>, String> {
-    let api_key = resolve_api_key(&api_key)?;
+pub fn fred_info(series_id: String) -> Result<HashMap<String, HayashiValue>, String> {
+    let api_key = resolve_api_key("")?;
     let params = vec![("series_id", series_id.as_str())];
     let json = fred_request("/series", &api_key, &params)?;
 
@@ -92,8 +89,8 @@ pub fn fred_info(series_id: String, api_key: String) -> Result<HashMap<String, H
 
 /// Fetch categories for a FRED series.
 #[hayashi_fn]
-pub fn fred_categories(series_id: String, api_key: String) -> Result<ArrayRef, String> {
-    let api_key = resolve_api_key(&api_key)?;
+pub fn fred_categories(series_id: String) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key("")?;
     let params = vec![("series_id", series_id.as_str())];
     let json = fred_request("/series/categories", &api_key, &params)?;
     let categories = json["categories"].as_array().ok_or("missing categories")?;
@@ -109,8 +106,8 @@ pub fn fred_categories(series_id: String, api_key: String) -> Result<ArrayRef, S
 
 /// Fetch release for a FRED series.
 #[hayashi_fn]
-pub fn fred_release(series_id: String, api_key: String) -> Result<HashMap<String, HayashiValue>, String> {
-    let api_key = resolve_api_key(&api_key)?;
+pub fn fred_release(series_id: String) -> Result<HashMap<String, HayashiValue>, String> {
+    let api_key = resolve_api_key("")?;
     let params = vec![("series_id", series_id.as_str())];
     let json = fred_request("/series/release", &api_key, &params)?;
 
@@ -124,8 +121,8 @@ pub fn fred_release(series_id: String, api_key: String) -> Result<HashMap<String
 
 /// Fetch tags for a FRED series.
 #[hayashi_fn]
-pub fn fred_tags(series_id: String, api_key: String) -> Result<ArrayRef, String> {
-    let api_key = resolve_api_key(&api_key)?;
+pub fn fred_tags(series_id: String) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key("")?;
     let params = vec![("series_id", series_id.as_str())];
     let json = fred_request("/series/tags", &api_key, &params)?;
     let tags = json["tags"].as_array().ok_or("missing tags")?;
@@ -137,11 +134,10 @@ pub fn fred_tags(series_id: String, api_key: String) -> Result<ArrayRef, String>
 #[hayashi_fn]
 pub fn fred_related(
     series_id: String,
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key("")?;
     let limit = opt_i64(&options, "limit").unwrap_or(1000).min(1000).to_string();
-    let api_key = resolve_api_key(&api_key)?;
     let params = vec![
         ("series_id", series_id.as_str()),
         ("limit", limit.as_str()),
@@ -157,10 +153,9 @@ pub fn fred_related(
 #[hayashi_fn]
 pub fn fred_search(
     text: String,
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let api_key = resolve_api_key(&api_key)?;
+    let api_key = resolve_api_key("")?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
@@ -195,11 +190,10 @@ pub fn fred_search(
 pub fn fred_search_related_tags(
     text: String,
     tag_names: String,
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key("")?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
-    let api_key = resolve_api_key(&api_key)?;
     let params = vec![
         ("search_text", text.as_str()),
         ("tag_names", tag_names.as_str()),
@@ -215,11 +209,10 @@ pub fn fred_search_related_tags(
 #[hayashi_fn]
 pub fn fred_search_tags(
     text: String,
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key("")?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
-    let api_key = resolve_api_key(&api_key)?;
     let params = vec![
         ("search_text", text.as_str()),
         ("limit", limit.as_str()),
@@ -234,10 +227,9 @@ pub fn fred_search_tags(
 #[hayashi_fn]
 pub fn fred_vintage_dates(
     series_id: String,
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let api_key = resolve_api_key(&api_key)?;
+    let api_key = resolve_api_key("")?;
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
     let mut params = vec![("series_id", series_id.as_str())];
@@ -261,10 +253,9 @@ pub fn fred_vintage_dates(
 /// Fetch recently updated FRED series.
 #[hayashi_fn]
 pub fn fred_updates(
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let api_key = resolve_api_key(&api_key)?;
+    let api_key = resolve_api_key("")?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");

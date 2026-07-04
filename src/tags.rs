@@ -9,10 +9,9 @@ use crate::utils::*;
 /// Fetch all FRED tags.
 #[hayashi_fn]
 pub fn fred_tags_list(
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let api_key = resolve_api_key(&api_key)?;
+    let api_key = resolve_api_key("")?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let tag_names = opt_str(&options, "tag_names");
     let search_text = opt_str(&options, "search_text");
@@ -33,10 +32,9 @@ pub fn fred_tags_list(
 #[hayashi_fn]
 pub fn fred_related_tags(
     tag_names: String,
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let api_key = resolve_api_key(&api_key)?;
+    let api_key = resolve_api_key("")?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let search_text = opt_str(&options, "search_text");
     let mut params = vec![
@@ -56,10 +54,9 @@ pub fn fred_related_tags(
 #[hayashi_fn]
 pub fn fred_tags_series(
     tag_names: String,
-    api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
-    let api_key = resolve_api_key(&api_key)?;
+    let api_key = resolve_api_key("")?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
