@@ -1,0 +1,8 @@
+import("hayfred")
+
+// Fetch quarterly US GDP from 2000 onward
+let gdp = hayfred::fred("GDP", api_key="YOUR_API_KEY", start="2000-01-01", frequency="q")
+
+// Plot or model
+let m = ols(value ~ date, gdp)
+esttab(m)
