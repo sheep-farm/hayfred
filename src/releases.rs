@@ -59,6 +59,7 @@ pub fn fred_releases_dates(
 /// Fetch a release by ID.
 #[hayashi_fn]
 pub fn fred_release_by_id(release_id: String, api_key: String) -> Result<HashMap<String, HayashiValue>, String> {
+    let api_key = resolve_api_key(&api_key)?;
     let params = vec![("release_id", release_id.as_str())];
     let json = fred_request("/release", &api_key, &params)?;
 
@@ -77,6 +78,7 @@ pub fn fred_release_dates(
     api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key(&api_key)?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
@@ -108,6 +110,7 @@ pub fn fred_release_series(
     api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key(&api_key)?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
@@ -130,6 +133,7 @@ pub fn fred_release_series(
 /// Fetch sources for a release.
 #[hayashi_fn]
 pub fn fred_release_sources(release_id: String, api_key: String) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key(&api_key)?;
     let params = vec![("release_id", release_id.as_str())];
     let json = fred_request("/release/sources", &api_key, &params)?;
     let sources = json["sources"].as_array().ok_or("missing sources")?;
@@ -140,6 +144,7 @@ pub fn fred_release_sources(release_id: String, api_key: String) -> Result<Array
 /// Fetch tags for a release.
 #[hayashi_fn]
 pub fn fred_release_tags(release_id: String, api_key: String) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key(&api_key)?;
     let params = vec![("release_id", release_id.as_str())];
     let json = fred_request("/release/tags", &api_key, &params)?;
     let tags = json["tags"].as_array().ok_or("missing tags")?;
@@ -156,6 +161,7 @@ pub fn fred_release_related_tags(
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let api_key = resolve_api_key(&api_key)?;
     let params = vec![
         ("release_id", release_id.as_str()),
         ("tag_names", tag_names.as_str()),

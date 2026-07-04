@@ -2,17 +2,14 @@ import("sheep-farm/hayfred", as=fred)
 
 const FRED_API_KEY = "YOUR_API_KEY"
 
-// Fetch quarterly US GDP from 2000 onward
+// Pass key explicitly
 let gdp = fred::fred("GDP", FRED_API_KEY, {"start": "2000-01-01", "frequency": "q"})
-
-// Search for unemployment-related series
+let cpi = fred::fred("CPIAUCSL", FRED_API_KEY, {"start": "2010-01-01"})
 let search = fred::fred_search("unemployment rate", FRED_API_KEY, {"limit": 5})
-
-// Get metadata for a series
 let info = fred::fred_info("UNRATE", FRED_API_KEY)
 
-// Explore FRED categories, releases, sources, and tags
-let category = fred::fred_category("125", FRED_API_KEY)
-let releases = fred::fred_releases(FRED_API_KEY, {"limit": 5})
-let sources = fred::fred_sources(FRED_API_KEY, {"limit": 5})
-let tags = fred::fred_tags_list(FRED_API_KEY, {"search_text": "monetary", "limit": 5})
+// Or set FRED_API_KEY as environment variable and use ""
+let category = fred::fred_category("125", "")
+let releases = fred::fred_releases("", {"limit": 5})
+let sources = fred::fred_sources("", {"limit": 5})
+let tags = fred::fred_tags_list("", {"search_text": "monetary", "limit": 5})

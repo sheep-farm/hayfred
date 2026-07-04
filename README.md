@@ -12,6 +12,8 @@ hay install sheep-farm/hayfred
 
 A free FRED API key is required. Get one at [https://fred.stlouisfed.org/docs/api/api_key.html](https://fred.stlouisfed.org/docs/api/api_key.html).
 
+You can pass the key as the second argument to every function, or set it globally via the `FRED_API_KEY` environment variable and pass an empty string `""`.
+
 ## Usage
 
 Native plugins receive positional arguments. Optional parameters are passed as a dictionary in the last argument.
@@ -26,6 +28,19 @@ let cpi = fred::fred("CPIAUCSL", FRED_API_KEY, {"start": "2010-01-01"})
 
 let search = fred::fred_search("unemployment rate", FRED_API_KEY, {"limit": 10})
 let info = fred::fred_info("UNRATE", FRED_API_KEY)
+```
+
+With the environment variable set:
+
+```bash
+export FRED_API_KEY="YOUR_API_KEY"
+```
+
+```hay
+import("sheep-farm/hayfred", as=fred)
+
+let gdp = fred::fred("GDP", "", {"start": "2000-01-01", "frequency": "q"})
+let info = fred::fred_info("UNRATE", "")
 ```
 
 ## Series

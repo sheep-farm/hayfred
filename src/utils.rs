@@ -74,6 +74,16 @@ pub fn filter_observations(
 
 pub const FRED_BASE: &str = "https://api.stlouisfed.org/fred";
 
+/// Resolve API key from argument or environment variable `FRED_API_KEY`.
+pub fn resolve_api_key(api_key: &str) -> Result<String, String> {
+    if !api_key.is_empty() {
+        return Ok(api_key.to_string());
+    }
+    std::env::var("FRED_API_KEY").map_err(|_| {
+        "FRED_API_KEY not provided and FRED_API_KEY environment variable is not set".to_string()
+    })
+}
+
 /// Generic FRED JSON request.
 pub fn fred_request(endpoint: &str, api_key: &str, params: &[(&str, &str)]) -> Result<Value, String> {
     let mut url = format!("{}{}", FRED_BASE, endpoint);

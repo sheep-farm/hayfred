@@ -9,6 +9,7 @@ use crate::utils::*;
 /// Fetch a category by ID.
 #[hayashi_fn]
 pub fn fred_category(category_id: String, api_key: String) -> Result<HashMap<String, HayashiValue>, String> {
+    let api_key = resolve_api_key(&api_key)?;
     let params = vec![("category_id", category_id.as_str())];
     let json = fred_request("/category", &api_key, &params)?;
 
@@ -23,6 +24,7 @@ pub fn fred_category(category_id: String, api_key: String) -> Result<HashMap<Str
 /// Fetch child categories.
 #[hayashi_fn]
 pub fn fred_category_children(category_id: String, api_key: String) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key(&api_key)?;
     let params = vec![("category_id", category_id.as_str())];
     let json = fred_request("/category/children", &api_key, &params)?;
     let categories = json["categories"].as_array().ok_or("missing categories")?;
@@ -33,6 +35,7 @@ pub fn fred_category_children(category_id: String, api_key: String) -> Result<Ar
 /// Fetch related categories.
 #[hayashi_fn]
 pub fn fred_category_related(category_id: String, api_key: String) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key(&api_key)?;
     let params = vec![("category_id", category_id.as_str())];
     let json = fred_request("/category/related", &api_key, &params)?;
     let categories = json["categories"].as_array().ok_or("missing categories")?;
@@ -48,6 +51,7 @@ pub fn fred_category_series(
     api_key: String,
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key(&api_key)?;
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
@@ -70,6 +74,7 @@ pub fn fred_category_series(
 /// Fetch tags within a category.
 #[hayashi_fn]
 pub fn fred_category_tags(category_id: String, api_key: String) -> Result<ArrayRef, String> {
+    let api_key = resolve_api_key(&api_key)?;
     let params = vec![("category_id", category_id.as_str())];
     let json = fred_request("/category/tags", &api_key, &params)?;
     let tags = json["tags"].as_array().ok_or("missing tags")?;
@@ -86,6 +91,7 @@ pub fn fred_category_related_tags(
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
     let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let api_key = resolve_api_key(&api_key)?;
     let params = vec![
         ("category_id", category_id.as_str()),
         ("tag_names", tag_names.as_str()),
