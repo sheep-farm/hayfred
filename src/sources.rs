@@ -1,12 +1,11 @@
 use hayashi_plugin_sdk::arrow::array::ArrayRef;
 use hayashi_plugin_sdk::value::HayashiValue;
-use hayashi_plugin_sdk::{hayashi_fn, hayashi_plugin};
+use hayashi_plugin_sdk::hayashi_fn;
 use serde_json::Value;
 use std::collections::HashMap;
 
 use crate::utils::*;
 
-hayashi_plugin!();
 
 /// Fetch all sources.
 #[hayashi_fn]

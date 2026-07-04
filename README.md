@@ -58,7 +58,7 @@ let info = fred::fred_info("UNRATE", api_key="YOUR_API_KEY")
 |----------|-------------|
 | `fred_releases(api_key, start?, end?, limit?)` | All releases |
 | `fred_releases_dates(api_key, start?, end?, limit?)` | Dates for all releases |
-| `fred_release(release_id, api_key)` | Release metadata |
+| `fred_release_by_id(release_id, api_key)` | Release metadata |
 | `fred_release_dates(release_id, api_key, start?, end?, limit?)` | Dates for a release |
 | `fred_release_series(release_id, api_key, start?, end?, limit?)` | Series in a release |
 | `fred_release_sources(release_id, api_key)` | Sources for a release |

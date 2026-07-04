@@ -1,10 +1,9 @@
 use hayashi_plugin_sdk::arrow::array::ArrayRef;
-use hayashi_plugin_sdk::{hayashi_fn, hayashi_plugin};
+use hayashi_plugin_sdk::hayashi_fn;
 use serde_json::Value;
 
 use crate::utils::*;
 
-hayashi_plugin!();
 
 /// Fetch all FRED tags.
 #[hayashi_fn]

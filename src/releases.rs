@@ -1,12 +1,11 @@
 use hayashi_plugin_sdk::arrow::array::ArrayRef;
 use hayashi_plugin_sdk::value::HayashiValue;
-use hayashi_plugin_sdk::{hayashi_fn, hayashi_plugin};
+use hayashi_plugin_sdk::hayashi_fn;
 use serde_json::Value;
 use std::collections::HashMap;
 
 use crate::utils::*;
 
-hayashi_plugin!();
 
 /// Fetch all releases.
 #[hayashi_fn]
@@ -59,7 +58,7 @@ pub fn fred_releases_dates(
 
 /// Fetch a release by ID.
 #[hayashi_fn]
-pub fn fred_release(release_id: String, api_key: String) -> Result<HashMap<String, HayashiValue>, String> {
+pub fn fred_release_by_id(release_id: String, api_key: String) -> Result<HashMap<String, HayashiValue>, String> {
     let params = vec![("release_id", release_id.as_str())];
     let json = fred_request("/release", &api_key, &params)?;
 
