@@ -1,6 +1,6 @@
 # hayfred
 
-A native [Hayashi](https://github.com/sheep-farm/hayashi) plugin for fetching data from the [FRED API](https://fred.stlouisfed.org/docs/api/fred/) (Federal Reserve Economic Data, St. Louis Fed).
+A native [Hayashi](https://github.com/sheep-farm/hayashi) plugin for the [FRED API](https://fred.stlouisfed.org/docs/api/fred/) (Federal Reserve Economic Data, St. Louis Fed).
 
 ## Install
 
@@ -24,11 +24,70 @@ let search = hayfred::fred_search("unemployment rate", api_key="YOUR_API_KEY", l
 let info = hayfred::fred_info("UNRATE", api_key="YOUR_API_KEY")
 ```
 
-## Functions
+## Series
 
-- `hayfred::fred(series_id, api_key, start?, end?, frequency?)` — returns a DataFrame with `date` and `value`.
-- `hayfred::fred_search(text, api_key, limit?)` — returns a DataFrame with matching series.
-- `hayfred::fred_info(series_id, api_key)` — returns a dictionary with series metadata.
+| Function | Description |
+|----------|-------------|
+| `fred(series_id, api_key, start?, end?, frequency?, aggregation_method?, units?)` | Observations as DataFrame (`date`, `value`) |
+| `fred_observations(...)` | Alias for `fred` |
+| `fred_info(series_id, api_key)` | Series metadata as dict |
+| `fred_categories(series_id, api_key)` | Categories for the series |
+| `fred_release(series_id, api_key)` | Release for the series |
+| `fred_tags(series_id, api_key)` | Tags for the series |
+| `fred_related(series_id, api_key, limit?)` | Related series |
+| `fred_search(text, api_key, limit?, start?, end?, order_by?, sort_order?)` | Search series by text |
+| `fred_search_related_tags(text, tag_names, api_key, limit?)` | Related tags for a search |
+| `fred_search_tags(text, api_key, limit?)` | Tags for a search |
+| `fred_vintage_dates(series_id, api_key, start?, end?)` | Vintage dates |
+| `fred_updates(api_key, start?, end?, limit?)` | Recently updated series |
+
+## Categories
+
+| Function | Description |
+|----------|-------------|
+| `fred_category(category_id, api_key)` | Category metadata |
+| `fred_category_children(category_id, api_key)` | Child categories |
+| `fred_category_related(category_id, api_key)` | Related categories |
+| `fred_category_series(category_id, api_key, start?, end?, limit?)` | Series in category |
+| `fred_category_tags(category_id, api_key)` | Tags in category |
+| `fred_category_related_tags(category_id, tag_names, api_key, limit?)` | Related tags in category |
+
+## Releases
+
+| Function | Description |
+|----------|-------------|
+| `fred_releases(api_key, start?, end?, limit?)` | All releases |
+| `fred_releases_dates(api_key, start?, end?, limit?)` | Dates for all releases |
+| `fred_release(release_id, api_key)` | Release metadata |
+| `fred_release_dates(release_id, api_key, start?, end?, limit?)` | Dates for a release |
+| `fred_release_series(release_id, api_key, start?, end?, limit?)` | Series in a release |
+| `fred_release_sources(release_id, api_key)` | Sources for a release |
+| `fred_release_tags(release_id, api_key)` | Tags for a release |
+| `fred_release_related_tags(release_id, tag_names, api_key, limit?)` | Related tags for a release |
+
+## Sources
+
+| Function | Description |
+|----------|-------------|
+| `fred_sources(api_key, limit?)` | All sources |
+| `fred_source(source_id, api_key)` | Source metadata |
+| `fred_source_releases(source_id, api_key, start?, end?, limit?)` | Releases for a source |
+
+## Tags
+
+| Function | Description |
+|----------|-------------|
+| `fred_tags_list(api_key, tag_names?, search_text?, limit?)` | All tags |
+| `fred_related_tags(tag_names, api_key, search_text?, limit?)` | Related tags |
+| `fred_tags_series(tag_names, api_key, start?, end?, limit?)` | Series matching tags |
+
+## Parameters
+
+- `start`, `end`: dates in `YYYY-MM-DD` format.
+- `frequency`: FRED frequency code (`d`, `w`, `bw`, `m`, `q`, `sa`, `a`).
+- `aggregation_method`: `avg`, `sum`, `eop`.
+- `units`: `lin`, `chg`, `ch1`, `pch`, `pc1`, `pca`, `log`, `cch`, `cca`.
+- `limit`: maximum number of results (default 10, max 1000).
 
 ## License
 

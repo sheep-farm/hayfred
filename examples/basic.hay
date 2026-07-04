@@ -3,6 +3,14 @@ import("hayfred")
 // Fetch quarterly US GDP from 2000 onward
 let gdp = hayfred::fred("GDP", api_key="YOUR_API_KEY", start="2000-01-01", frequency="q")
 
-// Plot or model
-let m = ols(value ~ date, gdp)
-esttab(m)
+// Search for unemployment-related series
+let search = hayfred::fred_search("unemployment rate", api_key="YOUR_API_KEY", limit=5)
+
+// Get metadata for a series
+let info = hayfred::fred_info("UNRATE", api_key="YOUR_API_KEY")
+
+// Explore FRED categories, releases, sources, and tags
+let category = hayfred::fred_category("125", api_key="YOUR_API_KEY")
+let releases = hayfred::fred_releases(api_key="YOUR_API_API_KEY", limit=5)
+let sources = hayfred::fred_sources(api_key="YOUR_API_KEY", limit=5)
+let tags = hayfred::fred_tags_list(api_key="YOUR_API_KEY", search_text="monetary", limit=5)
