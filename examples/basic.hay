@@ -1,14 +1,11 @@
 import("sheep-farm/hayfred", as=fred)
 
-const FRED_API_KEY = "YOUR_API_KEY"
+fred::set_apikey("YOUR_API_KEY")
 
-// Pass key explicitly
-let gdp = fred::fred("GDP", FRED_API_KEY, {"start": "2000-01-01", "frequency": "q"})
-let cpi = fred::fred("CPIAUCSL", FRED_API_KEY, {"start": "2010-01-01"})
-let search = fred::fred_search("unemployment rate", FRED_API_KEY, {"limit": 5})
-let info = fred::fred_info("UNRATE", FRED_API_KEY)
-
-// Or set FRED_API_KEY as environment variable and use ""
+let gdp = fred::fred("GDP", "", {"start": "2000-01-01", "frequency": "q"})
+let cpi = fred::fred("CPIAUCSL", "", {"start": "2010-01-01"})
+let search = fred::fred_search("unemployment rate", "", {"limit": 5})
+let info = fred::fred_info("UNRATE", "")
 let category = fred::fred_category("125", "")
 let releases = fred::fred_releases("", {"limit": 5})
 let sources = fred::fred_sources("", {"limit": 5})

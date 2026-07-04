@@ -2,9 +2,24 @@ use chrono::NaiveDate;
 use hayashi_plugin_sdk::arrow::array::{ArrayRef, Float64Array, StringArray, StructArray};
 use hayashi_plugin_sdk::arrow::datatypes::{DataType, Field};
 use hayashi_plugin_sdk::value::HayashiValue;
+use hayashi_plugin_sdk::hayashi_fn;
 use serde_json::Value;
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock};
+
+static GLOBAL_API_KEY: OnceLock<Mutex<String>> = OnceLock::new();
+
+fn global_api_key() -> &'static Mutex<String> {
+    GLOBAL_API_KEY.get_or_init(|| Mutex::new(String::new()))
+}
+
+/// Set the global FRED API key for the session.
+#[hayashi_fn]
+pub fn set_apikey(key: String) {
+    let mut guard = global_api_key().lock().unwrap();
+    *guard = key;
+}
+
 
 pub fn frequency_days(freq: &str) -> Option<i64> {
     match freq.to_lowercase().as_str() {
@@ -74,13 +89,18 @@ pub fn filter_observations(
 
 pub const FRED_BASE: &str = "https://api.stlouisfed.org/fred";
 
-/// Resolve API key from argument or environment variable `FRED_API_KEY`.
+/// Resolve API key from argument, global state, or environment variable `FRED_API_KEY`.
 pub fn resolve_api_key(api_key: &str) -> Result<String, String> {
     if !api_key.is_empty() {
         return Ok(api_key.to_string());
     }
+    let global = global_api_key().lock().unwrap();
+    if !global.is_empty() {
+        return Ok(global.clone());
+    }
+    drop(global);
     std::env::var("FRED_API_KEY").map_err(|_| {
-        "FRED_API_KEY not provided and FRED_API_KEY environment variable is not set".to_string()
+        "FRED_API_KEY not provided: set it via set_apikey(), pass it as an argument, or set the FRED_API_KEY environment variable".to_string()
     })
 }
 
