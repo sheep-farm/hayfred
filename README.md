@@ -15,13 +15,13 @@ A free FRED API key is required. Get one at [https://fred.stlouisfed.org/docs/ap
 ## Usage
 
 ```hay
-import("hayfred")
+import("sheep-farm/hayfred", as=fred)
 
-let gdp = hayfred::fred("GDP", api_key="YOUR_API_KEY", start="2000-01-01", frequency="q")
-let cpi = hayfred::fred("CPIAUCSL", api_key="YOUR_API_KEY", start="2010-01-01")
+let gdp = fred::fred("GDP", api_key="YOUR_API_KEY", start="2000-01-01", frequency="q")
+let cpi = fred::fred("CPIAUCSL", api_key="YOUR_API_KEY", start="2010-01-01")
 
-let search = hayfred::fred_search("unemployment rate", api_key="YOUR_API_KEY", limit=10)
-let info = hayfred::fred_info("UNRATE", api_key="YOUR_API_KEY")
+let search = fred::fred_search("unemployment rate", api_key="YOUR_API_KEY", limit=10)
+let info = fred::fred_info("UNRATE", api_key="YOUR_API_KEY")
 ```
 
 ## Series
