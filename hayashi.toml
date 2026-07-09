@@ -1,0 +1,10 @@
+[plugin]
+name = "hayfred"
+version = "0.1.0"
+author = "sheep-farm"
+description = "A native FRED (Federal Reserve Economic Data) plugin for Hayashi"
+license = "MIT"
+repository = "https://github.com/sheep-farm/hayfred"
+
+[hayashi]
+min_version = "0.2.0"
