@@ -1,6 +1,6 @@
 use hayashi_plugin_sdk::arrow::array::ArrayRef;
-use hayashi_plugin_sdk::value::HayashiValue;
 use hayashi_plugin_sdk::hayashi_fn;
+use hayashi_plugin_sdk::value::HayashiValue;
 use serde_json::Value;
 use std::collections::HashMap;
 
@@ -9,11 +9,12 @@ use crate::utils::*;
 /// Fetch all releases.
 /// Options: start, end, limit.
 #[hayashi_fn]
-pub fn fred_releases(
-    options: HashMap<String, HayashiValue>,
-) -> Result<ArrayRef, String> {
+pub fn fred_releases(options: HashMap<String, HayashiValue>) -> Result<ArrayRef, String> {
     let api_key = resolve_api_key("")?;
-    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit")
+        .unwrap_or(10)
+        .min(1000)
+        .to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
     let mut params = vec![("limit", limit.as_str())];
@@ -31,11 +32,12 @@ pub fn fred_releases(
 
 /// Fetch release dates for all releases.
 #[hayashi_fn]
-pub fn fred_releases_dates(
-    options: HashMap<String, HayashiValue>,
-) -> Result<ArrayRef, String> {
+pub fn fred_releases_dates(options: HashMap<String, HayashiValue>) -> Result<ArrayRef, String> {
     let api_key = resolve_api_key("")?;
-    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit")
+        .unwrap_or(10)
+        .min(1000)
+        .to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
     let mut params = vec![("limit", limit.as_str())];
@@ -46,10 +48,15 @@ pub fn fred_releases_dates(
         params.push(("observation_end", e.as_str()));
     }
     let json = fred_request("/releases/dates", &api_key, &params)?;
-    let dates = json["release_dates"].as_array().ok_or("missing release_dates")?;
+    let dates = json["release_dates"]
+        .as_array()
+        .ok_or("missing release_dates")?;
 
     let columns = vec![
-        ("release_id", dates.iter().map(|d| json_str(d, "release_id")).collect()),
+        (
+            "release_id",
+            dates.iter().map(|d| json_str(d, "release_id")).collect(),
+        ),
         ("date", dates.iter().map(|d| json_str(d, "date")).collect()),
     ];
 
@@ -78,7 +85,10 @@ pub fn fred_release_dates(
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
     let api_key = resolve_api_key("")?;
-    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit")
+        .unwrap_or(10)
+        .min(1000)
+        .to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
     let mut params = vec![
@@ -92,10 +102,15 @@ pub fn fred_release_dates(
         params.push(("observation_end", e.as_str()));
     }
     let json = fred_request("/release/dates", &api_key, &params)?;
-    let dates = json["release_dates"].as_array().ok_or("missing release_dates")?;
+    let dates = json["release_dates"]
+        .as_array()
+        .ok_or("missing release_dates")?;
 
     let columns = vec![
-        ("release_id", dates.iter().map(|d| json_str(d, "release_id")).collect()),
+        (
+            "release_id",
+            dates.iter().map(|d| json_str(d, "release_id")).collect(),
+        ),
         ("date", dates.iter().map(|d| json_str(d, "date")).collect()),
     ];
 
@@ -109,7 +124,10 @@ pub fn fred_release_series(
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
     let api_key = resolve_api_key("")?;
-    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit")
+        .unwrap_or(10)
+        .min(1000)
+        .to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
     let mut params = vec![
@@ -158,7 +176,10 @@ pub fn fred_release_related_tags(
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
     let api_key = resolve_api_key("")?;
-    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit")
+        .unwrap_or(10)
+        .min(1000)
+        .to_string();
     let params = vec![
         ("release_id", release_id.as_str()),
         ("tag_names", tag_names.as_str()),
@@ -173,11 +194,35 @@ pub fn fred_release_related_tags(
 fn releases_to_df(releases: &[Value]) -> ArrayRef {
     let columns = vec![
         ("id", releases.iter().map(|r| json_str(r, "id")).collect()),
-        ("realtime_start", releases.iter().map(|r| json_str(r, "realtime_start")).collect()),
-        ("realtime_end", releases.iter().map(|r| json_str(r, "realtime_end")).collect()),
-        ("name", releases.iter().map(|r| json_str(r, "name")).collect()),
-        ("press_release", releases.iter().map(|r| json_str(r, "press_release")).collect()),
-        ("link", releases.iter().map(|r| json_str(r, "link")).collect()),
+        (
+            "realtime_start",
+            releases
+                .iter()
+                .map(|r| json_str(r, "realtime_start"))
+                .collect(),
+        ),
+        (
+            "realtime_end",
+            releases
+                .iter()
+                .map(|r| json_str(r, "realtime_end"))
+                .collect(),
+        ),
+        (
+            "name",
+            releases.iter().map(|r| json_str(r, "name")).collect(),
+        ),
+        (
+            "press_release",
+            releases
+                .iter()
+                .map(|r| json_str(r, "press_release"))
+                .collect(),
+        ),
+        (
+            "link",
+            releases.iter().map(|r| json_str(r, "link")).collect(),
+        ),
     ];
 
     build_string_df(columns)
@@ -186,16 +231,61 @@ fn releases_to_df(releases: &[Value]) -> ArrayRef {
 fn series_list_to_df(series: &[Value]) -> ArrayRef {
     let columns = vec![
         ("id", series.iter().map(|s| json_str(s, "id")).collect()),
-        ("title", series.iter().map(|s| json_str(s, "title")).collect()),
-        ("frequency", series.iter().map(|s| json_str(s, "frequency")).collect()),
-        ("frequency_short", series.iter().map(|s| json_str(s, "frequency_short")).collect()),
-        ("units", series.iter().map(|s| json_str(s, "units")).collect()),
-        ("units_short", series.iter().map(|s| json_str(s, "units_short")).collect()),
-        ("seasonal_adjustment", series.iter().map(|s| json_str(s, "seasonal_adjustment")).collect()),
-        ("seasonal_adjustment_short", series.iter().map(|s| json_str(s, "seasonal_adjustment_short")).collect()),
-        ("last_updated", series.iter().map(|s| json_str(s, "last_updated")).collect()),
-        ("observation_start", series.iter().map(|s| json_str(s, "observation_start")).collect()),
-        ("observation_end", series.iter().map(|s| json_str(s, "observation_end")).collect()),
+        (
+            "title",
+            series.iter().map(|s| json_str(s, "title")).collect(),
+        ),
+        (
+            "frequency",
+            series.iter().map(|s| json_str(s, "frequency")).collect(),
+        ),
+        (
+            "frequency_short",
+            series
+                .iter()
+                .map(|s| json_str(s, "frequency_short"))
+                .collect(),
+        ),
+        (
+            "units",
+            series.iter().map(|s| json_str(s, "units")).collect(),
+        ),
+        (
+            "units_short",
+            series.iter().map(|s| json_str(s, "units_short")).collect(),
+        ),
+        (
+            "seasonal_adjustment",
+            series
+                .iter()
+                .map(|s| json_str(s, "seasonal_adjustment"))
+                .collect(),
+        ),
+        (
+            "seasonal_adjustment_short",
+            series
+                .iter()
+                .map(|s| json_str(s, "seasonal_adjustment_short"))
+                .collect(),
+        ),
+        (
+            "last_updated",
+            series.iter().map(|s| json_str(s, "last_updated")).collect(),
+        ),
+        (
+            "observation_start",
+            series
+                .iter()
+                .map(|s| json_str(s, "observation_start"))
+                .collect(),
+        ),
+        (
+            "observation_end",
+            series
+                .iter()
+                .map(|s| json_str(s, "observation_end"))
+                .collect(),
+        ),
     ];
 
     build_string_df(columns)
@@ -204,10 +294,28 @@ fn series_list_to_df(series: &[Value]) -> ArrayRef {
 fn sources_to_df(sources: &[Value]) -> ArrayRef {
     let columns = vec![
         ("id", sources.iter().map(|s| json_str(s, "id")).collect()),
-        ("realtime_start", sources.iter().map(|s| json_str(s, "realtime_start")).collect()),
-        ("realtime_end", sources.iter().map(|s| json_str(s, "realtime_end")).collect()),
-        ("name", sources.iter().map(|s| json_str(s, "name")).collect()),
-        ("link", sources.iter().map(|s| json_str(s, "link")).collect()),
+        (
+            "realtime_start",
+            sources
+                .iter()
+                .map(|s| json_str(s, "realtime_start"))
+                .collect(),
+        ),
+        (
+            "realtime_end",
+            sources
+                .iter()
+                .map(|s| json_str(s, "realtime_end"))
+                .collect(),
+        ),
+        (
+            "name",
+            sources.iter().map(|s| json_str(s, "name")).collect(),
+        ),
+        (
+            "link",
+            sources.iter().map(|s| json_str(s, "link")).collect(),
+        ),
     ];
 
     build_string_df(columns)
@@ -216,11 +324,23 @@ fn sources_to_df(sources: &[Value]) -> ArrayRef {
 fn tags_to_df(tags: &[Value]) -> ArrayRef {
     let columns = vec![
         ("name", tags.iter().map(|t| json_str(t, "name")).collect()),
-        ("group_id", tags.iter().map(|t| json_str(t, "group_id")).collect()),
+        (
+            "group_id",
+            tags.iter().map(|t| json_str(t, "group_id")).collect(),
+        ),
         ("notes", tags.iter().map(|t| json_str(t, "notes")).collect()),
-        ("created", tags.iter().map(|t| json_str(t, "created")).collect()),
-        ("popularity", tags.iter().map(|t| json_str(t, "popularity")).collect()),
-        ("series_count", tags.iter().map(|t| json_str(t, "series_count")).collect()),
+        (
+            "created",
+            tags.iter().map(|t| json_str(t, "created")).collect(),
+        ),
+        (
+            "popularity",
+            tags.iter().map(|t| json_str(t, "popularity")).collect(),
+        ),
+        (
+            "series_count",
+            tags.iter().map(|t| json_str(t, "series_count")).collect(),
+        ),
     ];
 
     build_string_df(columns)

@@ -1,6 +1,6 @@
 use hayashi_plugin_sdk::arrow::array::ArrayRef;
-use hayashi_plugin_sdk::value::HayashiValue;
 use hayashi_plugin_sdk::hayashi_fn;
+use hayashi_plugin_sdk::value::HayashiValue;
 use serde_json::Value;
 use std::collections::HashMap;
 
@@ -10,7 +10,10 @@ use crate::utils::*;
 #[hayashi_fn]
 pub fn fred_sources(options: HashMap<String, HayashiValue>) -> Result<ArrayRef, String> {
     let api_key = resolve_api_key("")?;
-    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit")
+        .unwrap_or(10)
+        .min(1000)
+        .to_string();
     let params = vec![("limit", limit.as_str())];
     let json = fred_request("/sources", &api_key, &params)?;
     let sources = json["sources"].as_array().ok_or("missing sources")?;
@@ -40,13 +43,13 @@ pub fn fred_source_releases(
     options: HashMap<String, HayashiValue>,
 ) -> Result<ArrayRef, String> {
     let api_key = resolve_api_key("")?;
-    let limit = opt_i64(&options, "limit").unwrap_or(10).min(1000).to_string();
+    let limit = opt_i64(&options, "limit")
+        .unwrap_or(10)
+        .min(1000)
+        .to_string();
     let start = opt_str(&options, "start");
     let end = opt_str(&options, "end");
-    let mut params = vec![
-        ("source_id", source_id.as_str()),
-        ("limit", limit.as_str()),
-    ];
+    let mut params = vec![("source_id", source_id.as_str()), ("limit", limit.as_str())];
     if let Some(ref s) = start {
         params.push(("observation_start", s.as_str()));
     }
@@ -62,10 +65,28 @@ pub fn fred_source_releases(
 fn sources_to_df(sources: &[Value]) -> ArrayRef {
     let columns = vec![
         ("id", sources.iter().map(|s| json_str(s, "id")).collect()),
-        ("realtime_start", sources.iter().map(|s| json_str(s, "realtime_start")).collect()),
-        ("realtime_end", sources.iter().map(|s| json_str(s, "realtime_end")).collect()),
-        ("name", sources.iter().map(|s| json_str(s, "name")).collect()),
-        ("link", sources.iter().map(|s| json_str(s, "link")).collect()),
+        (
+            "realtime_start",
+            sources
+                .iter()
+                .map(|s| json_str(s, "realtime_start"))
+                .collect(),
+        ),
+        (
+            "realtime_end",
+            sources
+                .iter()
+                .map(|s| json_str(s, "realtime_end"))
+                .collect(),
+        ),
+        (
+            "name",
+            sources.iter().map(|s| json_str(s, "name")).collect(),
+        ),
+        (
+            "link",
+            sources.iter().map(|s| json_str(s, "link")).collect(),
+        ),
     ];
 
     build_string_df(columns)
@@ -74,11 +95,35 @@ fn sources_to_df(sources: &[Value]) -> ArrayRef {
 fn releases_to_df(releases: &[Value]) -> ArrayRef {
     let columns = vec![
         ("id", releases.iter().map(|r| json_str(r, "id")).collect()),
-        ("realtime_start", releases.iter().map(|r| json_str(r, "realtime_start")).collect()),
-        ("realtime_end", releases.iter().map(|r| json_str(r, "realtime_end")).collect()),
-        ("name", releases.iter().map(|r| json_str(r, "name")).collect()),
-        ("press_release", releases.iter().map(|r| json_str(r, "press_release")).collect()),
-        ("link", releases.iter().map(|r| json_str(r, "link")).collect()),
+        (
+            "realtime_start",
+            releases
+                .iter()
+                .map(|r| json_str(r, "realtime_start"))
+                .collect(),
+        ),
+        (
+            "realtime_end",
+            releases
+                .iter()
+                .map(|r| json_str(r, "realtime_end"))
+                .collect(),
+        ),
+        (
+            "name",
+            releases.iter().map(|r| json_str(r, "name")).collect(),
+        ),
+        (
+            "press_release",
+            releases
+                .iter()
+                .map(|r| json_str(r, "press_release"))
+                .collect(),
+        ),
+        (
+            "link",
+            releases.iter().map(|r| json_str(r, "link")).collect(),
+        ),
     ];
 
     build_string_df(columns)

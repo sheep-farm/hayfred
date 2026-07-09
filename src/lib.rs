@@ -1,10 +1,10 @@
 #![allow(clippy::not_unsafe_ptr_arg_deref)]
-pub mod utils;
-pub mod series;
 pub mod categories;
 pub mod releases;
+pub mod series;
 pub mod sources;
 pub mod tags;
+pub mod utils;
 
 use hayashi_plugin_sdk::hayashi_plugin;
 
@@ -22,25 +22,25 @@ mod tests {
 
     #[test]
     fn test_frequency_days_known() {
-        assert_eq!(frequency_days("d"),   Some(1));
-        assert_eq!(frequency_days("w"),   Some(7));
-        assert_eq!(frequency_days("bw"),  Some(14));
-        assert_eq!(frequency_days("m"),   Some(30));
-        assert_eq!(frequency_days("q"),   Some(90));
-        assert_eq!(frequency_days("a"),   Some(365));
+        assert_eq!(frequency_days("d"), Some(1));
+        assert_eq!(frequency_days("w"), Some(7));
+        assert_eq!(frequency_days("bw"), Some(14));
+        assert_eq!(frequency_days("m"), Some(30));
+        assert_eq!(frequency_days("q"), Some(90));
+        assert_eq!(frequency_days("a"), Some(365));
     }
 
     #[test]
     fn test_frequency_days_case_insensitive() {
-        assert_eq!(frequency_days("D"),  Some(1));
-        assert_eq!(frequency_days("M"),  Some(30));
-        assert_eq!(frequency_days("A"),  Some(365));
+        assert_eq!(frequency_days("D"), Some(1));
+        assert_eq!(frequency_days("M"), Some(30));
+        assert_eq!(frequency_days("A"), Some(365));
     }
 
     #[test]
     fn test_frequency_days_unknown() {
         assert_eq!(frequency_days("xyz"), None);
-        assert_eq!(frequency_days(""),    None);
+        assert_eq!(frequency_days(""), None);
     }
 
     // ── parse_fred_date ───────────────────────────────────────────────────────
@@ -131,13 +131,25 @@ mod tests {
     #[test]
     fn test_json_value_to_hayashi_types() {
         // Bool é convertido para Str("true"/"false") pela implementação
-        assert_eq!(json_value_to_hayashi(&json!(true)),  HayashiValue::Str("true".to_string()));
-        assert_eq!(json_value_to_hayashi(&json!(false)), HayashiValue::Str("false".to_string()));
+        assert_eq!(
+            json_value_to_hayashi(&json!(true)),
+            HayashiValue::Str("true".to_string())
+        );
+        assert_eq!(
+            json_value_to_hayashi(&json!(false)),
+            HayashiValue::Str("false".to_string())
+        );
         // Null é convertido para Str("")
-        assert_eq!(json_value_to_hayashi(&json!(null)),  HayashiValue::Str(String::new()));
+        assert_eq!(
+            json_value_to_hayashi(&json!(null)),
+            HayashiValue::Str(String::new())
+        );
         // Números
-        assert_eq!(json_value_to_hayashi(&json!(42)),    HayashiValue::Int(42));
-        assert_eq!(json_value_to_hayashi(&json!("hi")), HayashiValue::Str("hi".to_string()));
+        assert_eq!(json_value_to_hayashi(&json!(42)), HayashiValue::Int(42));
+        assert_eq!(
+            json_value_to_hayashi(&json!("hi")),
+            HayashiValue::Str("hi".to_string())
+        );
         match json_value_to_hayashi(&json!(3.14)) {
             HayashiValue::Float(f) => assert!((f - 3.14).abs() < 1e-6),
             _ => panic!("expected Float"),

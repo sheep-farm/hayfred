@@ -1,8 +1,8 @@
 use chrono::NaiveDate;
 use hayashi_plugin_sdk::arrow::array::{ArrayRef, Float64Array, StringArray, StructArray};
 use hayashi_plugin_sdk::arrow::datatypes::{DataType, Field};
-use hayashi_plugin_sdk::value::HayashiValue;
 use hayashi_plugin_sdk::hayashi_fn;
+use hayashi_plugin_sdk::value::HayashiValue;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -19,7 +19,6 @@ pub fn set_apikey(key: String) {
     let mut guard = global_api_key().lock().unwrap();
     *guard = key;
 }
-
 
 pub fn frequency_days(freq: &str) -> Option<i64> {
     match freq.to_lowercase().as_str() {
@@ -105,7 +104,11 @@ pub fn resolve_api_key(api_key: &str) -> Result<String, String> {
 }
 
 /// Generic FRED JSON request.
-pub fn fred_request(endpoint: &str, api_key: &str, params: &[(&str, &str)]) -> Result<Value, String> {
+pub fn fred_request(
+    endpoint: &str,
+    api_key: &str,
+    params: &[(&str, &str)],
+) -> Result<Value, String> {
     let mut url = format!("{}{}", FRED_BASE, endpoint);
     url.push_str("?api_key=");
     url.push_str(api_key);
@@ -134,8 +137,14 @@ pub fn build_date_value_df(dates: Vec<String>, values: Vec<Option<f64>>) -> Arra
     let value_array = Arc::new(Float64Array::from(values)) as ArrayRef;
 
     let fields: Vec<(Arc<Field>, ArrayRef)> = vec![
-        (Arc::new(Field::new("date", DataType::Utf8, false)), date_array),
-        (Arc::new(Field::new("value", DataType::Float64, true)), value_array),
+        (
+            Arc::new(Field::new("date", DataType::Utf8, false)),
+            date_array,
+        ),
+        (
+            Arc::new(Field::new("value", DataType::Float64, true)),
+            value_array,
+        ),
     ];
 
     Arc::new(StructArray::from(fields))
